@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+# Template for the first winget submission (version 0.1.0). Replace piebeach and the SHA256, then test:
+#   winget validate --manifest winget\     and     winget install --manifest winget\
+# Later versions are updated by the release workflow (winget-releaser).
+PackageIdentifier: piebeach.SbxVoice
+PackageVersion: 0.1.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: sbx-voice.exe
+    PortableCommandAlias: sbx-voice
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/piebeach/sbx-voice/releases/download/v0.1.0/sbx-voice-0.1.0-win-x64.zip
+    InstallerSha256: SHA256_OF_THE_ZIP
+MinimumOSVersion: 10.0.22000.0
+ManifestType: installer
+ManifestVersion: 1.12.0

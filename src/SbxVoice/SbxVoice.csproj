@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Eine Quelle, zwei Programme:
+      sbx-voice.exe   Kommandozeile (Konsole)            dotnet publish -c Release
+      sbx-voiced.exe  Mikrofon-Server ohne Fenster       dotnet publish -c Release -p:Server=true
+    build.ps1 baut beide und packt sie zusammen.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>sbx-voice</AssemblyName>
+    <RootNamespace>SbxVoice</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>sbx-voice</Product>
+    <Description>Claude Code /voice in Docker Sandboxes (sbx) on Windows</Description>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Server)' == 'true'">
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>sbx-voiced</AssemblyName>
+    <DefineConstants>$(DefineConstants);SERVER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="arecord.py" LogicalName="arecord.py" />
+  </ItemGroup>
+
+</Project>

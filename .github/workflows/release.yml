@@ -1,0 +1,48 @@
+name: build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build (Native AOT)
+        shell: pwsh
+        run: |
+          $v = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}'.TrimStart('v') } else { '' }
+          ./build.ps1 -Version $v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbx-voice
+          path: dist/*.zip
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+
+  # Updates the winget manifest for every release. The very first version must be submitted by hand
+  # (see README, "Publishing"); then set the repository variable WINGET_ENABLED=true and the secret
+  # WINGET_TOKEN (classic PAT with public_repo, for the fork of microsoft/winget-pkgs).
+  winget:
+    needs: build
+    if: github.ref_type == 'tag' && vars.WINGET_ENABLED == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: ${{ vars.WINGET_IDENTIFIER }}
+          installers-regex: '\.zip$'
+          token: ${{ secrets.WINGET_TOKEN }}
