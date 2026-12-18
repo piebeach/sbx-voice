@@ -39,7 +39,9 @@ sealed class Config
 {
     public const int DefaultPort = 47130;
     public int Port { get; set; } = DefaultPort;
-    public int Device { get; set; } = -1; // -1 = Windows default input
+    /// <summary>Microphone name as Windows lists it; empty = Windows default input.
+    /// Stored by name, not number, because numbers shift when a headset comes or goes.</summary>
+    public string Device { get; set; } = "";
 
     public static Config Load()
     {
@@ -49,7 +51,16 @@ sealed class Config
         {
             var (key, value) = Split(line);
             if (key == "port" && int.TryParse(value, out var p) && p is > 0 and < 65536) c.Port = p;
-            if (key == "device" && int.TryParse(value, out var d)) c.Device = d;
+            if (key == "device")
+            {
+                // 0.1.0 stored a number (-1 = default): convert once to the name
+                if (int.TryParse(value, out var n))
+                {
+                    var list = WaveIn.Devices();
+                    c.Device = n >= 0 && n < list.Count ? list[n] : "";
+                }
+                else c.Device = value;
+            }
         }
         return c;
     }

@@ -13,7 +13,7 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>sbx-voice</AssemblyName>
     <RootNamespace>SbxVoice</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>sbx-voice</Product>
     <Description>Claude Code /voice in Docker Sandboxes (sbx) on Windows</Description>
     <PublishAot>true</PublishAot>

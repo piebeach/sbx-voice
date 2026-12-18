@@ -94,6 +94,18 @@ sealed class WaveIn : IDisposable
         return list;
     }
 
+    /// <summary>Finds a device by name: exact match first, then a unique case-insensitive part.
+    /// Returns -1 (Windows default) for an empty name, null if not found or ambiguous.</summary>
+    public static int? Find(string name, List<string>? list = null)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return -1;
+        list ??= Devices();
+        var exact = list.IndexOf(name);
+        if (exact >= 0) return exact;
+        var hits = Enumerable.Range(0, list.Count).Where(i => list[i].Contains(name, StringComparison.OrdinalIgnoreCase)).ToList();
+        return hits.Count == 1 ? hits[0] : null;
+    }
+
     static void Check(uint rc, string what)
     {
         if (rc == 0) return;

@@ -38,7 +38,7 @@ static class Server
             Log.Write($"Port {cfg.Port} not available: {e.Message}");
             return 1;
         }
-        Log.Write($"sbx-voiced {Program.Version} listening on 127.0.0.1:{cfg.Port}, device {(cfg.Device < 0 ? "Windows default" : cfg.Device)}");
+        Log.Write($"sbx-voiced {Program.Version} listening on 127.0.0.1:{cfg.Port}, microphone {(cfg.Device == "" ? "Windows default" : cfg.Device)}");
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; listener.Stop(); };
 
         while (true)
@@ -77,8 +77,12 @@ static class Server
         finally { limiter.Release(); }
     }
 
-    static void StreamMic(TcpClient client, NetworkStream stream, string remote, int device)
+    static void StreamMic(TcpClient client, NetworkStream stream, string remote, string deviceName)
     {
+        // resolved per recording: device numbers change when a headset is (dis)connected
+        var device = WaveIn.Find(deviceName) ?? -1;
+        if (deviceName != "" && device < 0)
+            Log.Write($"{remote}: microphone \"{deviceName}\" not connected, using Windows default input");
         var sw = Stopwatch.StartNew();
         long bytes = 0;
         int peak = 0;

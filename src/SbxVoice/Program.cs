@@ -165,27 +165,32 @@ namespace SbxVoice
         {
             var cfg = Config.Load();
             var list = WaveIn.Devices();
-            Console.WriteLine($"  default: Windows default input{(cfg.Device < 0 ? "   <- selected" : "")}");
+            var sel = WaveIn.Find(cfg.Device, list);
+            Console.WriteLine($"  default: Windows default input{(cfg.Device == "" ? "   <- selected" : "")}");
             for (int i = 0; i < list.Count; i++)
-                Console.WriteLine($"  {i}: {list[i]}{(cfg.Device == i ? "   <- selected" : "")}");
-            Console.WriteLine("Choose with: sbx-voice device <N|default>");
+                Console.WriteLine($"  {i}: {list[i]}{(cfg.Device != "" && sel == i ? "   <- selected" : "")}");
+            if (cfg.Device != "" && sel is null)
+                Console.WriteLine($"  selected \"{cfg.Device}\" is not connected: Windows default input is used meanwhile");
+            Console.WriteLine("Choose with: sbx-voice device <N|name|default>  (the name is kept, numbers can shift)");
             return 0;
         }
 
-        static string DeviceName(int device)
+        static string DeviceName(string device)
         {
-            if (device < 0) return "Windows default input";
-            var list = WaveIn.Devices();
-            return device < list.Count ? $"{device}: {list[device]}" : $"{device} (not present)";
+            if (device == "") return "Windows default input";
+            return WaveIn.Find(device) is int i && i >= 0 ? device : $"{device} (not connected: Windows default input is used)";
         }
 
         static int Device(string[] args)
         {
             var cfg = Config.Load();
-            var arg = args.FirstOrDefault() ?? throw new CliException("usage: sbx-voice device <N|default>");
-            if (arg == "default") cfg.Device = -1;
-            else if (int.TryParse(arg, out var n) && n >= 0 && n < WaveIn.Devices().Count) cfg.Device = n;
-            else throw new CliException($"unknown device '{arg}' (see: sbx-voice devices)");
+            if (args.Length == 0) throw new CliException("usage: sbx-voice device <N|name|default>");
+            var arg = string.Join(' ', args).Trim();
+            var list = WaveIn.Devices();
+            if (arg == "default") cfg.Device = "";
+            else if (int.TryParse(arg, out var n) && n >= 0 && n < list.Count) cfg.Device = list[n];
+            else if (WaveIn.Find(arg, list) is int i && i >= 0) cfg.Device = list[i];
+            else throw new CliException($"no unique microphone matches '{arg}' (see: sbx-voice devices)");
             cfg.Save();
             Ok($"microphone: {DeviceName(cfg.Device)}");
             if (Server.Running().Length > 0) { Autostart.StopServer(); Start(); }

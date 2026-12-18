@@ -33,7 +33,7 @@ The first `enable` also registers the server for your sign-in and starts it. The
 | `sbx-voice enable [SANDBOX...] [--all]` | installs the stand-in, writes token and address, turns on `voiceEnabled`, allows `localhost:47130` for this sandbox only |
 | `sbx-voice disable [SANDBOX...] [--all]` | removes all of that again |
 | `sbx-voice check` | server, autostart, microphone and every enabled sandbox at a glance |
-| `sbx-voice devices` / `device <N\|default>` | list and choose the microphone |
+| `sbx-voice devices` / `device <N\|name\|default>` | list and choose a fixed microphone, e.g. `sbx-voice device Mikrofonarray`. It is kept by name; if it is not connected, the Windows default input is used |
 | `sbx-voice start` / `stop` / `restart` | control the background server |
 | `sbx-voice autostart on\|off` | start the server at sign-in (on after the first `enable`) |
 | `sbx-voice serve` | run the server in the console, for troubleshooting |
