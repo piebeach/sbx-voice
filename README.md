@@ -102,9 +102,7 @@ Creates `dist/sbx-voice-<version>-win-x64.zip`. Debug run without AOT:
 ## Publishing
 
 1. Push to GitHub, tag `v0.1.0`: the workflow builds the zip and creates the release.
-2. First winget version by hand: fill in the SHA256 of the release zip in `winget/`, check with
-   `winget validate --manifest winget`, then submit with `wingetcreate submit winget` or a PR to
-   [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs).
+2. The first winget version (0.1.0) was submitted by hand from `winget/`: [microsoft/winget-pkgs#510331](https://github.com/microsoft/winget-pkgs/pull/510331).
 3. After it is merged: repository variables `WINGET_ENABLED=true`, `WINGET_IDENTIFIER=piebeach.SbxVoice` and the
    secret `WINGET_TOKEN` (classic PAT, `public_repo`). From then on every tag updates winget.
 
